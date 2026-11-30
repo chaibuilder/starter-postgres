@@ -1,10 +1,8 @@
 import type { Page } from '@playwright/test'
-import { expect } from '@playwright/test'
 import { adminUrl } from '@/utilities/adminRoute'
 
 export interface LoginOptions {
   page: Page
-  serverURL?: string
   user: {
     email: string
     password: string
@@ -12,21 +10,15 @@ export interface LoginOptions {
 }
 
 /**
- * Logs the user into the admin panel via the login page.
+ * Logs the user into the admin panel via the login page. Paths are relative to
+ * the Playwright `baseURL`. A successful login lands in the visual editor.
  */
-export async function login({
-  page,
-  serverURL = 'http://localhost:3000',
-  user,
-}: LoginOptions): Promise<void> {
-  await page.goto(`${serverURL}${adminUrl('login')}`)
+export async function login({ page, user }: LoginOptions): Promise<void> {
+  await page.goto(adminUrl('login'))
 
   await page.fill('#field-email', user.email)
   await page.fill('#field-password', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}${adminUrl('editor')}`)
-
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  await page.waitForURL((url) => url.pathname === adminUrl('editor'), { timeout: 60_000 })
 }

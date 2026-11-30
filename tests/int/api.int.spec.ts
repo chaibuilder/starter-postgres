@@ -1,13 +1,24 @@
 // @vitest-environment node
+import { randomUUID } from 'node:crypto'
 import { getPayload, Payload } from 'payload'
 import config from '@/payload.config'
 
-import { describe, it, beforeAll, expect } from 'vitest'
+import { describe, it, beforeAll, afterAll, expect } from 'vitest'
 
 let payload: Payload
 
 describe('API', () => {
+  // Blog and category documents are app-scoped, so creating them needs a site
+  // key. vitest.setup.ts clears the developer's own, so set one for this suite.
+  const previousAppKey = process.env.CHAIBUILDER_APP_KEY
+
+  afterAll(() => {
+    if (previousAppKey === undefined) delete process.env.CHAIBUILDER_APP_KEY
+    else process.env.CHAIBUILDER_APP_KEY = previousAppKey
+  })
+
   beforeAll(async () => {
+    process.env.CHAIBUILDER_APP_KEY = randomUUID()
     const payloadConfig = await config
     payload = await getPayload({ config: payloadConfig })
   })

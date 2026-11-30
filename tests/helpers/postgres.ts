@@ -1,16 +1,22 @@
+// Loaded here, not only in vitest.setup.ts: vitest's globalSetup and Playwright's
+// globalSetup import this file too, and `TEST_DATABASE_URL` may live in `.env`.
+import 'dotenv/config'
+import { userInfo } from 'node:os'
 import { Client } from 'pg'
 
 /**
- * Postgres server the integration tests run against.
+ * Postgres server the tests run against.
  *
  * Tests need a real server — Postgres has no file-backed mode to stand in for
- * the SQLite file this replaced. The default matches a stock local install;
- * point `TEST_DATABASE_URL` somewhere else (a container, a CI service) to
- * override it. It must never be the `DATABASE_URL` from `.env`: these helpers
- * drop and recreate schemas.
+ * the SQLite file this replaced. The default connects as your OS user, which is
+ * how Homebrew and Postgres.app set up a local server; point `TEST_DATABASE_URL`
+ * somewhere else (a container, a CI service, a `postgres` role) to override it.
+ * It must never be the `DATABASE_URL` from `.env`: these helpers drop and
+ * recreate schemas.
  */
 export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL || 'postgres://postgres@127.0.0.1:5432/chai_test'
+  process.env.TEST_DATABASE_URL ||
+  `postgres://${encodeURIComponent(userInfo().username)}@127.0.0.1:5432/chai_test`
 
 /** The same server, but a differently named database — for suites needing isolation. */
 export function testDatabaseUrl(suffix: string): string {

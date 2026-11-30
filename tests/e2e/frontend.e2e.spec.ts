@@ -1,20 +1,12 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { E2E_SITE_NAME } from './env'
 
 test.describe('Frontend', () => {
-  let page: Page
-
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
-  })
-
   test('can go on homepage', async ({ page }) => {
-    await page.goto('http://localhost:3000')
+    await page.goto('/')
 
-    await expect(page).toHaveTitle(/ChaiBuilder/)
-
-    const heading = page.locator('h1').first()
-
-    await expect(heading).toHaveText('Heading goes here')
+    // The homepage seeded by /setup (and by tests/e2e/prepare-db.ts).
+    await expect(page).toHaveTitle(new RegExp(E2E_SITE_NAME))
+    await expect(page.locator('h1').first()).toContainText(/all set/i)
   })
 })
