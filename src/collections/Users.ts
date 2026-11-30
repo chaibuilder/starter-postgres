@@ -34,8 +34,11 @@ export const Users: CollectionConfig = {
     afterChange: [
       async ({ doc, req }) => {
         const role = (req.context?.appRole ?? undefined) as AppRole | undefined
-        if (role) await setAppRoleForUser(String(doc.id), role)
-        return doc
+        if (!role) return doc
+        await setAppRoleForUser(String(doc.id), role)
+        // Field `afterRead` hooks run before this hook, so `doc.appRole` still holds the
+        // previous role. Return the saved one so the admin form shows it straight away.
+        return { ...doc, appRole: role }
       },
     ],
   },
