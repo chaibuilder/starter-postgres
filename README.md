@@ -153,6 +153,27 @@ pnpm payload migrate:create    # create one after changing a collection
 | `pnpm test:int` | Run integration tests |
 | `pnpm test:e2e` | Run end-to-end tests |
 
+## AI agents (MCP)
+
+This site exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
+`/api/mcp`, so an MCP-capable client (Claude, Cursor, VS Code, …) can edit your content with
+plain-language commands. Point the client at `<your-site>/api/mcp` and authenticate with a
+per-user API key: open your user in the admin panel, tick **Enable API Key**, and use the
+generated key as the client's bearer token.
+
+An agent acts with exactly the permissions of the key it uses — an unauthenticated request is
+refused rather than falling back to a browser session, edits land as drafts until published, and
+every change is versioned and reversible. See
+[chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for the full
+guide and ready-to-copy client configuration.
+
+If the client reports `Dynamic Client Registration rejected (HTTP 404)`, the endpoint refused the
+key with a 401 and the client fell back to OAuth, which this site does not offer. Check that the
+`Authorization` header reaches the server as `Bearer <key>`, that **Enable API Key** is saved on
+that user, and that the user is a member of this site (`CHAIBUILDER_APP_KEY`). A site set up
+before the API-key migration also needs `pnpm payload migrate` run against its database. Each
+refused request is logged on the server with the reason, prefixed `[mcp] Refused`.
+
 ## Documentation
 
 Full documentation is at [chaibuilder.com/docs](https://www.chaibuilder.com/docs).
