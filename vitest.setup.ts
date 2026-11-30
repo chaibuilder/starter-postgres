@@ -10,3 +10,19 @@ import { TEST_DATABASE_URL } from './tests/helpers/postgres'
 // vitest.globalSetup).
 process.env.DATABASE_URL = TEST_DATABASE_URL
 process.env.PAYLOAD_DB_PUSH = 'true'
+
+// Start every suite as an unconfigured site, whatever the developer's .env
+// holds. Otherwise a real site's app key makes the setup wizard report "already
+// set up", and real bucket credentials switch uploads to S3. Suites that need
+// one of these set it themselves.
+for (const name of [
+  'CHAIBUILDER_APP_KEY',
+  'PAYLOAD_SECRET',
+  'BUCKET_NAME',
+  'AWS_ACCESS_KEY_ID',
+  'AWS_SECRET_ACCESS_KEY',
+  'S3_ENDPOINT',
+  'S3_REGION',
+]) {
+  delete process.env[name]
+}

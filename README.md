@@ -95,15 +95,25 @@ postgres` starts one that matches the default `DATABASE_URL` above.
 
 ### Running the tests
 
-Integration tests need a Postgres server too. They create and wipe their own
-database, so they never touch the one in `DATABASE_URL`:
+Tests need a Postgres server too. They create and wipe their own databases
+(`chai_test`, plus `chai_test_e2e` and `chai_test_wizard`), so they never touch
+the one in `DATABASE_URL`:
 
 ```bash
-pnpm test:int
+pnpm test        # integration, then end-to-end
+pnpm test:int    # integration only
+pnpm test:e2e    # end-to-end only
 ```
 
-Set `TEST_DATABASE_URL` if your server is not at the default
-`postgres://postgres@127.0.0.1:5432/chai_test`.
+By default they connect to `127.0.0.1:5432` as your OS user, which is how
+Homebrew and Postgres.app set up a local server. Set `TEST_DATABASE_URL` (in
+`.env` is fine) to use a different server or role, for example
+`postgres://postgres:postgres@127.0.0.1:5432/chai_test` for the Docker Compose
+database.
+
+End-to-end tests start their own server on port 3100, so a dev server already
+running on port 3000 is not affected. The first run needs a browser:
+`pnpm exec playwright install chromium`.
 
 ## PostgreSQL
 
