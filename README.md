@@ -90,7 +90,7 @@ pnpm dev
 Open `http://localhost:3000/setup` to create your account and site, then add the
 printed `CHAIBUILDER_APP_KEY` to your `.env` and restart.
 
-Requires Node.js 20.9+, pnpm 9+, and a PostgreSQL server. `docker compose up -d
+Requires Node.js ^22.22.2 || ^24.15.0 || >=26 (24 LTS recommended), pnpm 9+, and a PostgreSQL server. `docker compose up -d
 postgres` starts one that matches the default `DATABASE_URL` above.
 
 > **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
