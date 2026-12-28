@@ -51,8 +51,8 @@ importers:
         specifier: ^0.5.11
         version: 0.5.11(tailwindcss@4.3.4)
       chaipro:
-        specifier: 0.5.4
-        version: 0.5.4(77a62468237da9d59a90784e12768666)
+        specifier: 0.6.1
+        version: 0.6.1(77a62468237da9d59a90784e12768666)
       cnfast:
         specifier: ^0.0.8
         version: 0.0.8
@@ -3573,8 +3573,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  chaipro@0.5.4:
-    resolution: {integrity: sha512-DtKvQpDbTcvvQUC6hrjrK/x5+5Veep7+fjusXMFb/4N1E+CUujU3xjkfV9f+Ia/4mkpgxkHH2CFiplkJMNk2/Q==}
+  chaipro@0.6.1:
+    resolution: {integrity: sha512-AToZIdjMFiL+NhTh0uzV3M41E0Ae31F1oJRBUhxXleSa2rUlpQp5B7XT7HT4sS6Cg7zc7Tz6a7aql8JH5BJOGg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -10977,7 +10977,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chaipro@0.5.4(77a62468237da9d59a90784e12768666):
+  chaipro@0.6.1(77a62468237da9d59a90784e12768666):
     dependencies:
       '@ai-sdk/react': 3.0.221(react@19.3.1)(zod@4.3.5)
       '@floating-ui/dom': 1.7.4
