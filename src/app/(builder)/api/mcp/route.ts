@@ -1,15 +1,104 @@
 import { getChaiBuilder } from '@/chaibuilder.server'
+import {
+  delegatedPermissionsForScope,
+  extractOAuthAccessToken,
+  getOAuthOrigin,
+  getOAuthOriginFromHeaders,
+  MCP_CORS_HEADERS,
+  OAUTH_PROTECTED_RESOURCE_METADATA_PATH,
+  resolveOAuthUserAccess,
+  verifyOAuthAccessToken,
+} from '@/lib/mcp-oauth'
 import { createChaiMcpRouteHandlers } from 'chaipro/mcp'
+import type { ChaiIncomingRequest } from 'chaipro/nextjs/server'
 
 type ChaiMcpRouteOptions = Parameters<typeof createChaiMcpRouteHandlers>[0]
+
+function stripAuthorization(request: ChaiIncomingRequest): ChaiIncomingRequest {
+  return {
+    ...request,
+    headers: {
+      get: (name: string) =>
+        name.toLowerCase() === 'authorization' ? null : request.headers.get(name),
+    },
+    cookies: { get: () => undefined },
+  }
+}
+
+function withCorsHeaders(response: Response): Response {
+  const headers = new Headers(response.headers)
+  for (const [key, value] of Object.entries(MCP_CORS_HEADERS)) {
+    if (!headers.has(key)) {
+      headers.set(key, value)
+    }
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+async function resolveMcpChaiBuilder(request: ChaiIncomingRequest) {
+  const oauthToken = extractOAuthAccessToken(request.headers.get('authorization'))
+  if (!oauthToken) {
+    // Existing Payload API key / JWT bearer authentication path.
+    return getChaiBuilder({}, request)
+  }
+
+  // OAuth 2.1 access tokens are strictly audience-bound to `/api/mcp` and never fall back
+  // to Payload cookies or API keys.
+  const baseCb = await getChaiBuilder({}, stripAuthorization(request))
+  const origin = getOAuthOriginFromHeaders(request.headers, request.url)
+  const verified = await verifyOAuthAccessToken({
+    token: oauthToken,
+    appId: baseCb.context.appId,
+    origin,
+  })
+
+  if (!verified) {
+    return baseCb
+  }
+
+  const access = await resolveOAuthUserAccess(baseCb.context.appId, verified.userId)
+  if (!access) {
+    return {
+      ...baseCb,
+      context: Object.freeze({
+        ...baseCb.context,
+        userId: verified.userId,
+        role: null,
+        permissions: null,
+      }),
+    }
+  }
+
+  return {
+    ...baseCb,
+    context: Object.freeze({
+      ...baseCb.context,
+      userId: verified.userId,
+      role: access.role,
+      permissions: access.permissions,
+      delegatedPermissions: delegatedPermissionsForScope(verified.scope),
+      surface: 'mcp' as const,
+    }),
+  }
+}
 
 /**
  * Model Context Protocol (MCP) endpoint for this site, mounted at `/api/mcp`.
  *
- * Point an MCP client (Claude, Cursor, VS Code, …) at `<your-site>/api/mcp` and authenticate
- * with a ChaiBuilder API key. The agent then acts with exactly the permissions of that key —
- * an unauthenticated request is refused with a 401 rather than falling back to a browser
- * session, so an open admin tab can never be used to drive tool calls.
+ * Point an MCP client (Claude, Cursor, VS Code, ChatGPT, …) at `<your-site>/api/mcp`.
+ * Supports both:
+ * - **OAuth 2.1 (PKCE + Dynamic Client Registration)**: unauthenticated requests return a
+ *   401 with `resource_metadata` pointing to RFC 9728 discovery so clients connect via
+ *   browser sign-in and consent at `/oauth/authorize` out of the box.
+ * - **Payload API keys**: send `Authorization: Bearer <api-key>` for headless or scripted clients.
+ *
+ * In both cases cookies are stripped so an open admin tab can never drive tool calls, and the
+ * agent acts strictly within the authorizing user's `app_users` permissions (and any scope
+ * ceiling chosen at consent).
  *
  * @see https://www.chaibuilder.com/docs/ai/mcp-setup
  */
@@ -18,19 +107,23 @@ const handlers = createChaiMcpRouteHandlers({
     name: 'chaibuilder',
     version: '1.0.0',
   },
+  resourceMetadataUrl: (request) =>
+    `${getOAuthOrigin(request)}${OAUTH_PROTECTED_RESOURCE_METADATA_PATH}`,
   // The instance is typed against this app's resolved config; the MCP handler only needs the
   // shared `ChaiBuilderInstance<any>` surface, so we widen the resolver to its expected type.
-  getChaiBuilder: ((request) =>
-    getChaiBuilder({}, request)) as ChaiMcpRouteOptions['getChaiBuilder'],
-  // A refused request reaches the client as a bare 401/403, and MCP clients then fall back to
-  // an OAuth flow this site does not offer, which buries the cause. Say why in the server log
-  // (never the key itself) so a failing connection can be diagnosed from the host's logs.
+  getChaiBuilder: resolveMcpChaiBuilder as ChaiMcpRouteOptions['getChaiBuilder'],
+  // Log why a request was refused (never the token or key itself) so failing connections can
+  // be diagnosed from server logs.
   onAuthFailure: ({ reason, request, userId, missingPermission }) => {
+    const authHeader = request.headers.get('authorization')
+    const isOAuthToken = Boolean(extractOAuthAccessToken(authHeader))
     let cause: string
     if (reason === 'forbidden') {
       cause = `user ${userId} lacks the "${missingPermission}" permission`
-    } else if (!request.headers.get('authorization')) {
-      cause = 'no Authorization header was sent'
+    } else if (!authHeader) {
+      cause = 'no Authorization header was sent (advertising OAuth resource_metadata)'
+    } else if (!userId && isOAuthToken) {
+      cause = 'the OAuth access token is invalid, expired, or revoked'
     } else if (!userId) {
       cause =
         'the API key did not match any user: check the key, that "Enable API Key" is saved on ' +
@@ -42,4 +135,18 @@ const handlers = createChaiMcpRouteHandlers({
   },
 })
 
-export const { GET, POST, DELETE } = handlers
+export async function GET(request: Request) {
+  return withCorsHeaders(await handlers.GET(request))
+}
+
+export async function POST(request: Request) {
+  return withCorsHeaders(await handlers.POST(request))
+}
+
+export async function DELETE(request: Request) {
+  return withCorsHeaders(await handlers.DELETE(request))
+}
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: MCP_CORS_HEADERS })
+}

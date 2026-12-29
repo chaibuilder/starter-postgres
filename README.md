@@ -216,23 +216,31 @@ pnpm payload migrate:create    # create one after changing a collection
 ## AI agents (MCP)
 
 This site exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
-`/api/mcp`, so an MCP-capable client (Claude, Cursor, VS Code, …) can edit your content with
-plain-language commands. Point the client at `<your-site>/api/mcp` and authenticate with a
-per-user API key: open your user in the admin panel, tick **Enable API Key**, and use the
-generated key as the client's bearer token.
+`/api/mcp`, so an MCP-capable client (Claude, Cursor, VS Code, ChatGPT, …) can edit your content
+with plain-language commands.
 
-An agent acts with exactly the permissions of the key it uses — an unauthenticated request is
-refused rather than falling back to a browser session, edits land as drafts until published, and
-every change is versioned and reversible. See
-[chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for the full
-guide and ready-to-copy client configuration.
+### Connect with OAuth (recommended)
 
-If the client reports `Dynamic Client Registration rejected (HTTP 404)`, the endpoint refused the
-key with a 401 and the client fell back to OAuth, which this site does not offer. Check that the
-`Authorization` header reaches the server as `Bearer <key>`, that **Enable API Key** is saved on
-that user, and that the user is a member of this site (`CHAIBUILDER_APP_KEY`). A site set up
-before the API-key migration also needs `pnpm payload migrate` run against its database. Each
-refused request is logged on the server with the reason, prefixed `[mcp] Refused`.
+OAuth 2.1 (RFC 9728 discovery, RFC 7591 Dynamic Client Registration, PKCE S256, and rotating
+refresh tokens) is ready out of the box as soon as `/setup` finishes:
+
+1. Add `<your-site>/api/mcp` as a remote MCP server in your AI client (Claude.ai, Claude Desktop,
+   Claude Code, Cursor, VS Code, etc.).
+2. Your client opens `<your-site>/oauth/authorize` in the browser.
+3. Sign in with your ChaiBuilder account, choose **Edit site content** or **Read-only access**, and
+   click **Authorize**.
+
+### Connect with a Payload API key (headless / scripts)
+
+You can also authenticate directly with a per-user API key: open your user in the admin panel, tick
+**Enable API Key**, and send `Authorization: Bearer <your-api-key>` to `<your-site>/api/mcp`.
+
+In both modes, an agent acts strictly within the authorizing user's `app_users` permissions —
+browser cookies are never used on `/api/mcp`, edits land as drafts until published, and every
+change is versioned and reversible. A site created before an upgrade should run
+`pnpm payload migrate` so the `mcp_oauth_*` and API-key tables/columns exist. Refused requests are
+logged on the server with the reason, prefixed `[mcp] Refused`. See
+[chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for more details.
 
 > **Tip:** To configure an AI client and verify `/api/mcp` automatically, use the [`connect-mcp`](./.agents/skills/chaibuilder/references/connect-mcp.md) guide.
 

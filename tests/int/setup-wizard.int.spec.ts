@@ -68,6 +68,9 @@ describe('setup wizard seeding', () => {
             'app_pages_online',
             'users',
             'payload_migrations',
+            'mcp_oauth_clients',
+            'mcp_oauth_codes',
+            'mcp_oauth_tokens',
           ],
         ],
       })
@@ -80,6 +83,9 @@ describe('setup wizard seeding', () => {
         'app_pages_online',
         'users',
         'payload_migrations',
+        'mcp_oauth_clients',
+        'mcp_oauth_codes',
+        'mcp_oauth_tokens',
       ]) {
         expect(names.has(table), `expected table ${table}`).toBe(true)
       }
