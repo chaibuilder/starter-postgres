@@ -12,7 +12,7 @@ You are connecting an AI client to this ChaiBuilder site's MCP endpoint (`/api/m
 - Per-app roles live in `app_users` for `CHAIBUILDER_APP_KEY`, not on Payload `users.role`. `users.role` is only `super_admin` or `none`.
 - `mcpPlugin` grants `mcp:use` to `editor` and `designer`. `admin`, `owner`, and `superadmin` have `*`. `viewer` does not have `mcp:use` or write permissions.
 - `src/app/(builder)/api/mcp/route.ts` does not pass `connectPermission: 'mcp:use'` by default. Per-tool permission checks still run on every call. Add `connectPermission: 'mcp:use'` if you want to block callers without `mcp:use` before tool listing.
-- The ChaiBuilder MCP server does not use OAuth. A client that supports only OAuth cannot connect.
+- The ChaiBuilder MCP server supports built-in OAuth 2.1 (`/.well-known/oauth-protected-resource/api/mcp`, `/.well-known/oauth-authorization-server`, `/api/oauth/register`, `/oauth/authorize`, `/api/oauth/token`, `/api/oauth/revoke`) with PKCE S256 and rotating refresh tokens, in addition to Payload API keys (`Authorization: Bearer <key>`). OAuth-capable clients (Claude.ai, Claude Desktop, Claude Code, Cursor, VS Code) can connect directly to `<siteUrl>/api/mcp` and sign in via browser without creating an API key.
 - `/api/mcp` exposes ChaiBuilder page, block, design-system, SEO, theme, revision, translation, `upload_image`, and redirect tools. It does not expose Payload CMS collection CRUD tools (such as Blog).
 
 ## RULES

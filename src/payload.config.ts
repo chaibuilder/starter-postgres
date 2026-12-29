@@ -16,6 +16,7 @@ import { Users } from './collections/Users'
 
 import { getAdminRoute } from '@/utilities/adminRoute'
 import { getMediaStoragePrefix } from '@/utilities/getAppStoragePrefix'
+import { mcpOAuthSchemaHook } from '@/lib/mcp-oauth/schema'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -128,7 +129,7 @@ export function buildPayloadConfig(overrides: PayloadConfigOverrides = {}) {
         connectionString: databaseUrl,
       },
       push: process.env.PAYLOAD_DB_PUSH === 'true',
-      beforeSchemaInit: [chaiBuilderSchemaHook],
+      beforeSchemaInit: [chaiBuilderSchemaHook, mcpOAuthSchemaHook],
       // The `location` point field on Site Config becomes a `geometry(Point)`
       // column on Postgres, which the server only understands once PostGIS is
       // installed. Payload issues `CREATE EXTENSION IF NOT EXISTS` on connect;
