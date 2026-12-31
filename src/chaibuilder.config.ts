@@ -115,6 +115,10 @@ const chaiConfig: Readonly<ResolvedChaiBuilderServerConfig> = buildChaiBuilderCo
     // still boots and can serve `/setup`. See `src/payload.config.ts`.
     url: process.env.DATABASE_URL || 'postgres://chai:chai@127.0.0.1:5432/chai-placeholder',
   }),
+  features: {
+    siteLayout: true,
+    ai: false,
+  },
   plugins: [
     // Payload-backed DAM (asset actions + media trash entity). Non-Payload
     // hosts would register mediaPlugin({ storage }) instead.
