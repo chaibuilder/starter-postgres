@@ -8,7 +8,7 @@ A website builder you host yourself, built with Next.js and Payload CMS.
 
 Configure your PostgreSQL database, apply migrations (`pnpm payload migrate`), seed your admin user and site record, and set the required environment variables below in your hosting provider before deploying.
 
-> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
+> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
 
 ## Environment variables
 
@@ -45,13 +45,13 @@ pnpm dev
 Requires Node.js ^22.22.2 || ^24.15.0 || >=26 (24 LTS recommended), pnpm 9+, and a PostgreSQL server. `docker compose up -d
 postgres` starts one that matches the default `DATABASE_URL` above.
 
-> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
+> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
 
 ## Using AI prompts and skills
 
 This starter includes two top-level agent skills in [`.agents/skills/`](./.agents/skills) and an index in [`AGENTS.md`](./AGENTS.md):
 
-- [`chaibuilder`](./.agents/skills/chaibuilder/SKILL.md): Router skill for ChaiBuilder tasks, with detailed guides in `references/`.
+- [`chaibuilder`](./.agents/skills/chaibuilder/SKILL.md): Router skill for ChaiBuilder tasks, with detailed guides installed via `@chaibuilder/skills` (`node_modules/@chaibuilder/skills/skills/chaibuilder/references/`).
 - [`payload`](./.agents/skills/payload/SKILL.md): Router skill for Payload CMS tasks, with detailed docs in `reference/`.
 
 Use an AI coding agent with these skills as the standard way to deploy, configure, extend, and upgrade this project.
@@ -63,28 +63,28 @@ This workflow prevents missed configuration steps and avoids manual errors.
 
 1. Open this repository in your AI coding agent (Claude Code, Cursor, Codex, VS Code, or Antigravity).
 2. Send a short prompt that states your goal and target choices.
-3. Let the agent load `.agents/skills/chaibuilder/SKILL.md` and read only the matching guide in `.agents/skills/chaibuilder/references/`.
+3. Let the agent load `.agents/skills/chaibuilder/SKILL.md` and read only the matching guide in `node_modules/@chaibuilder/skills/skills/chaibuilder/references/`.
 4. Answer the confirmation questions from the agent before the agent changes files or deploys resources.
 5. Keep real secrets out of committed files and place credentials in `.env` or your host dashboard.
 
 If your AI tool does not load `.agents/skills/` automatically, include the skill and reference paths in your prompt:
 
 ```text
-Follow .agents/skills/chaibuilder/SKILL.md and .agents/skills/chaibuilder/references/deploy-vercel.md to deploy this ChaiBuilder project to Vercel.
+Follow .agents/skills/chaibuilder/SKILL.md and node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md to deploy this ChaiBuilder project to Vercel.
 ```
 
 ### Included skills and example prompts
 
 | Task | Guide | Example prompt |
 | --- | --- | --- |
-| Deploy to Vercel with PostgreSQL | [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) | `Deploy this ChaiBuilder project to Vercel.` |
-| Deploy to Cloudflare Workers | [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) | `Deploy this ChaiBuilder project to Cloudflare Workers.` |
-| Set up R2 or S3 media uploads | [`configure-storage-bucket`](./.agents/skills/chaibuilder/references/configure-storage-bucket.md) | `Configure Cloudflare R2 for media uploads.` |
-| Connect an AI client to `/api/mcp` | [`connect-mcp`](./.agents/skills/chaibuilder/references/connect-mcp.md) | `Connect Cursor to this site MCP server.` |
-| Create a custom ChaiBuilder block | [`create-custom-block`](./.agents/skills/chaibuilder/references/create-custom-block.md) | `Create a custom PricingTable block with heading and tiers.` |
-| Enable multilingual locales | [`add-multilingual`](./.agents/skills/chaibuilder/references/add-multilingual.md) | `Add French and Spanish localization to this site.` |
-| Toggle editor flags and plugins | [`toggle-builder-flags`](./.agents/skills/chaibuilder/references/toggle-builder-flags.md) | `Enable dark mode and disable design tokens in the editor.` |
-| Upgrade `chaipro` safely | [`upgrade-chaipro`](./.agents/skills/chaibuilder/references/upgrade-chaipro.md) | `Upgrade chaipro to the latest version and check migrations.` |
+| Deploy to Vercel with PostgreSQL | [`deploy-vercel`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md) | `Deploy this ChaiBuilder project to Vercel.` |
+| Deploy to Cloudflare Workers | [`deploy-cloudflare`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-cloudflare.md) | `Deploy this ChaiBuilder project to Cloudflare Workers.` |
+| Set up R2 or S3 media uploads | [`configure-storage-bucket`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/configure-storage-bucket.md) | `Configure Cloudflare R2 for media uploads.` |
+| Connect an AI client to `/api/mcp` | [`connect-mcp`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/connect-mcp.md) | `Connect Cursor to this site MCP server.` |
+| Create a custom ChaiBuilder block | [`create-custom-block`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/create-custom-block.md) | `Create a custom PricingTable block with heading and tiers.` |
+| Enable multilingual locales | [`add-multilingual`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/add-multilingual.md) | `Add French and Spanish localization to this site.` |
+| Toggle editor flags and plugins | [`toggle-builder-flags`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/toggle-builder-flags.md) | `Enable dark mode and disable design tokens in the editor.` |
+| Upgrade `chaipro` safely | [`upgrade-chaipro`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/upgrade-chaipro.md) | `Upgrade chaipro to the latest version and check migrations.` |
 | Build Payload CMS collections and hooks | [`payload`](./.agents/skills/payload/SKILL.md) | `Add a Testimonials collection in Payload CMS with public read access.` |
 
 ### Project skills vs. MCP
@@ -138,7 +138,7 @@ uploads must go to object storage. Cloudflare R2 and Amazon S3 both work:
 3. Add `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (plus
    `S3_ENDPOINT` for R2) to your environment variables and redeploy.
 
-> **Tip:** To configure R2, S3, or Supabase Storage with an AI agent, use the [`configure-storage-bucket`](./.agents/skills/chaibuilder/references/configure-storage-bucket.md) guide.
+> **Tip:** To configure R2, S3, or Supabase Storage with an AI agent, use the [`configure-storage-bucket`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/configure-storage-bucket.md) guide.
 
 ## Database migrations
 
@@ -193,7 +193,7 @@ change is versioned and reversible. A site created before an upgrade should run
 logged on the server with the reason, prefixed `[mcp] Refused`. See
 [chaibuilder.com/docs/ai/mcp-setup](https://www.chaibuilder.com/docs/ai/mcp-setup) for more details.
 
-> **Tip:** To configure an AI client and verify `/api/mcp` automatically, use the [`connect-mcp`](./.agents/skills/chaibuilder/references/connect-mcp.md) guide.
+> **Tip:** To configure an AI client and verify `/api/mcp` automatically, use the [`connect-mcp`](./node_modules/@chaibuilder/skills/skills/chaibuilder/references/connect-mcp.md) guide.
 
 ## Documentation
 
