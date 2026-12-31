@@ -210,10 +210,10 @@ Do not add `src/vinext/platform-setup.workers.ts` unless the installed `chaipro`
    TMP_DIR="$(mktemp -d)"
    chmod 700 "$TMP_DIR"
    ```
-4. Verify connectivity and PostGIS using `openDb` from `src/app/(setup)/lib/db.ts`:
+4. Verify connectivity and PostGIS using `openDb` from `src/lib/seed/db.ts`:
    ```bash
    DATABASE_URL="$(cat "$TMP_DIR/db-url")" \
-   <pm> exec tsx -e "import { openDb } from './src/app/(setup)/lib/db'; const c = openDb({ url: process.env.DATABASE_URL! }); (async () => { await c.execute('SELECT 1'); await c.execute('CREATE EXTENSION IF NOT EXISTS postgis'); console.log('DB_AND_POSTGIS_OK'); })().catch((e) => { console.error(e.message); process.exit(1); }).finally(() => c.close());"
+   <pm> exec tsx -e "import { openDb } from './src/lib/seed/db'; const c = openDb({ url: process.env.DATABASE_URL! }); (async () => { await c.execute('SELECT 1'); await c.execute('CREATE EXTENSION IF NOT EXISTS postgis'); console.log('DB_AND_POSTGIS_OK'); })().catch((e) => { console.error(e.message); process.exit(1); }).finally(() => c.close());"
    ```
 
 ## STEP 7 — Migrate and seed remote database
@@ -229,7 +229,7 @@ PAYLOAD_SECRET="$(cat "$TMP_DIR/payload-secret")" \
 PAYLOAD_DB_PUSH=false \
 <pm> payload migrate
 ```
-If the database is empty, seed the admin user (Payload `3.88.0` uses `pbkdf2Sync(password, salt, 25000, 512, 'sha256')` with a `randomBytes(32).toString('hex')` salt, and PostgreSQL uses `$1, $2, $3, $4, $5` placeholders in `INSERT INTO users (id, email, salt, hash, role) VALUES ($1, $2, $3, $4, $5)`) and call `createAppRecord` from `src/app/(setup)/lib/create-app-record.ts`. Write the returned `appId` to `$TMP_DIR/app-key` (mode `600`). Delete the temporary seed script and password file immediately after.
+If the database is empty, seed the admin user (Payload `3.88.0` uses `pbkdf2Sync(password, salt, 25000, 512, 'sha256')` with a `randomBytes(32).toString('hex')` salt, and PostgreSQL uses `$1, $2, $3, $4, $5` placeholders in `INSERT INTO users (id, email, salt, hash, role) VALUES ($1, $2, $3, $4, $5)`) and call `createAppRecord` from `src/lib/seed/create-app-record.ts`. Write the returned `appId` to `$TMP_DIR/app-key` (mode `600`). Delete the temporary seed script and password file immediately after.
 
 ## STEP 8 — Build Worker
 Build the Worker bundle:

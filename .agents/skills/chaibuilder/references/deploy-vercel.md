@@ -9,7 +9,7 @@ You are deploying the user's ChaiBuilder project to Vercel, at the user's reques
 - `src/payload.config.ts` disables `prodMigrations` intentionally so `next build` never runs migrations or hangs on interactive prompts.
 - `src/payload.config.ts` declares `extensions: ['postgis']` for the `location` point field on Site Config. Hosted PostgreSQL providers ship PostGIS disabled until toggled on (or run `CREATE EXTENSION IF NOT EXISTS postgis;` once).
 - Running `payload.db.migrate` inside `/setup` on Vercel can time out on cold remote database connections. Migrate and seed remotely from the local machine instead, then deploy once.
-- `src/app/(setup)/lib/create-app-record.ts` inserts rows into `apps`, `apps_online`, `app_users`, `app_pages`, and `app_pages_online` with double-quoted camelCase columns matching `/setup` and the ChaiBuilder CLI. It has no Next.js or Payload imports, so `tsx` runs it directly.
+- `src/lib/seed/create-app-record.ts` inserts rows into `apps`, `apps_online`, `app_users`, `app_pages`, and `app_pages_online` with double-quoted camelCase columns matching `/setup` and the ChaiBuilder CLI. It has no Next.js or Payload imports, so `tsx` runs it directly.
 - Payload `3.88.0` hashes passwords with `crypto.pbkdf2Sync(password, salt, 25000, 512, 'sha256')` and a 32-byte hex salt (`randomBytes(32).toString('hex')`).
 - `src/collections/Users.ts` keeps `users.role` as `'none'` for site owners. It grants site-admin access through `app_users.role = 'admin'` with `permissions = '["*"]'`.
 - Without `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`, uploaded media goes to local disk and disappears on every deploy.
@@ -50,8 +50,8 @@ Confirm these required files exist:
 - `src/payload.config.ts`
 - `src/chaibuilder.config.ts`
 - `src/proxy.ts`
-- `src/app/(setup)/lib/create-app-record.ts`
-- `src/app/(setup)/lib/db.ts`
+- `src/lib/seed/create-app-record.ts`
+- `src/lib/seed/db.ts`
 - `src/migrations/index.ts`
 
 Check CLI tools, `.vercelignore`, `PAYLOAD_ADMIN_ROUTE`, and build:
@@ -94,10 +94,10 @@ Delete `$TMP_DIR` (`rm -rf "$TMP_DIR"`) on exit, success, or error.
 Follow the selected branch:
 - **Existing PostgreSQL `DATABASE_URL`:**
   1. Write the connection string without trailing newlines into `$TMP_DIR/db-url` (mode `600`). Never print it.
-  2. Test connectivity and confirm PostGIS is available with `openDb` from `src/app/(setup)/lib/db.ts`:
+  2. Test connectivity and confirm PostGIS is available with `openDb` from `src/lib/seed/db.ts`:
      ```bash
      DATABASE_URL="$(cat "$TMP_DIR/db-url")" \
-     <pm> exec tsx -e "import { openDb } from './src/app/(setup)/lib/db'; const c = openDb({ url: process.env.DATABASE_URL! }); (async () => { await c.execute('SELECT 1'); console.log('DB_OK'); await c.execute('CREATE EXTENSION IF NOT EXISTS postgis'); console.log('POSTGIS_OK'); })().catch((e) => { console.error(e.message); process.exit(1); }).finally(() => c.close());"
+     <pm> exec tsx -e "import { openDb } from './src/lib/seed/db'; const c = openDb({ url: process.env.DATABASE_URL! }); (async () => { await c.execute('SELECT 1'); console.log('DB_OK'); await c.execute('CREATE EXTENSION IF NOT EXISTS postgis'); console.log('POSTGIS_OK'); })().catch((e) => { console.error(e.message); process.exit(1); }).finally(() => c.close());"
      ```
   3. If `SELECT 1` fails, delete `$TMP_DIR`, print the "Database connection failed" error, and stop.
   4. If `CREATE EXTENSION IF NOT EXISTS postgis` fails, delete `$TMP_DIR`, print the "PostGIS missing" error, and stop.
@@ -134,10 +134,10 @@ import { pathToFileURL } from 'node:url'
 
 const root = process.cwd()
 const { createAppRecord, findUserIdByEmail } = await import(
-  pathToFileURL(resolve(root, 'src/app/(setup)/lib/create-app-record.ts')).href
+  pathToFileURL(resolve(root, 'src/lib/seed/create-app-record.ts')).href
 )
 const { openDb } = await import(
-  pathToFileURL(resolve(root, 'src/app/(setup)/lib/db.ts')).href
+  pathToFileURL(resolve(root, 'src/lib/seed/db.ts')).href
 )
 
 const email = process.env.SEED_ADMIN_EMAIL!.trim().toLowerCase()

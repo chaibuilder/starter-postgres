@@ -49,7 +49,7 @@ Symbols: ⬜ not started · ⏳ running · ✅ done. Update and reprint after ea
 3. Read `src/chaibuilder.config.ts` and `src/app/(builder)/admin/editor/editor.tsx` to check whether `multilingualPlugin` and `multilingualClientPlugin` are registered.
 4. Read `src/app/(frontend)/[[...slug]]/page.tsx` and confirm it renders `<html className={`scroll-smooth`} lang={page.lang}>` and calls `cb.generateMetaData(metadataPayload)`.
 5. Read `src/app/sitemap.ts` and confirm it reads `payloadCfg.localization.locales` and calls `cb.getBaseSlugs(collection.slug, locale !== defaultLocale ? { lang: locale } : undefined)`.
-6. Read `src/app/(setup)/lib/create-app-record.ts` to note the default `fallbackLang` inserted for new sites.
+6. Read `src/lib/seed/create-app-record.ts` to note the default `fallbackLang` inserted for new sites.
 7. Inspect `src/blocks/` configs (such as `src/blocks/form/config.ts`) for `i18nProps`.
 8. Check which Payload collections already mark fields `localized: true` (`Blog`, `BlogCategories`, and `SiteConfig` already do by default).
 9. Detect `<local-url>` (from `.env` or `package.json`, default `http://localhost:3000`) and `<admin-route>` (`PAYLOAD_ADMIN_ROUTE` in `.env`, default `/admin`) without printing secret values.
@@ -154,7 +154,7 @@ WHERE id = '<app-id>';
 
 After updating `apps`, **publish the theme in `<admin-route>/editor` (default `/admin/editor`)** so ChaiBuilder copies `"fallbackLang"` and `"languages"` to `apps_online`. Public routes read `apps_online`. (If you cannot open the editor immediately, run the same `UPDATE` against `apps_online` as well, then publish the theme on the next visit.)
 
-If the user asked to give newly provisioned sites the same defaults, also update the `INSERT INTO apps` and `INSERT INTO apps_online` statements in `src/app/(setup)/lib/create-app-record.ts` to include `"languages"`.
+If the user asked to give newly provisioned sites the same defaults, also update the `INSERT INTO apps` and `INSERT INTO apps_online` statements in `src/lib/seed/create-app-record.ts` to include `"languages"`.
 
 ---
 

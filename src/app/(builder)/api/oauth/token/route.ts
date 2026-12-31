@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   if (!isConfigured()) {
     return oauthErrorResponse(
       'server_error',
-      'This ChaiBuilder site has not completed /setup yet.',
+      'This ChaiBuilder site is not configured yet (missing DATABASE_URL, PAYLOAD_SECRET, or CHAIBUILDER_APP_KEY).',
       503,
     )
   }

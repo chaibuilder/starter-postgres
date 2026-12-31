@@ -2,59 +2,17 @@
 
 A website builder you host yourself, built with Next.js and Payload CMS.
 
-## Deploy your site.
+## Deploy your site
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaibuilder%2Fchaibuilder-starter&project-name=my-chai-site&repository-name=my-chai-site)
 
-Click the button above. Vercel copies this project to your own GitHub account and
-puts it online — you do not need to fill in any settings yet.
+Configure your PostgreSQL database, apply migrations (`pnpm payload migrate`), seed your admin user and site record, and set the required environment variables below in your hosting provider before deploying.
 
-When the deployment finishes, **open your new site and add `/setup` to the
-address**, for example `https://my-chai-site.vercel.app/setup`. Three steps:
-
-1. **Your site and login.** The site name, plus the email address and password
-   you will use to edit it.
-2. **Connect a database.** Free to create; the wizard links to
-   [Neon](https://neon.com), [Supabase](https://supabase.com) and other PostgreSQL
-   providers, and checks the connection before moving on.
-3. **Create.** Optionally add media storage and an AI key — both are collapsed,
-   and leaving them closed skips them. The wizard then creates your database
-   tables, your account, and your site, and shows you the environment variables
-   to copy.
-
-Paste those settings into Vercel under **Settings → Environment Variables**, then
-**redeploy** from the **Deployments** tab. That is it — sign in at `/admin` and
-start building.
-
-> **Why the extra redeploy?** The settings include your database password and
-> other secrets. They belong in your hosting provider's settings, not in the
-> code, and a site only picks up new settings when it is deployed again. You
-> only ever have to do this once.
-
-Anything you fill in on the last step ships in that same block, so adding storage
-or AI up front costs you no extra deploy. If you skip them, adding them later is
-just more environment variables plus a deploy — you never run setup again.
-Visiting `/setup` on a configured site shows what is in place and what is
-missing.
-
-Setup disables itself once your site is configured, so `/setup` is safe to leave
-in place as a status page. To remove it entirely, delete `src/app/(setup)` and
-the `/setup` redirect in `src/proxy.ts` — all of the wizard's code lives in those
-two places.
-
-Nothing you type into the wizard is stored on the server. It runs on your own
-deployment, talks to your own database, and hands the values back to you.
-
-### Deploying somewhere else
-
-Any host that runs Next.js works — the process is the same. On Netlify, the
-settings screen is **Site configuration → Environment variables → Import from a
-.env file**, then redeploy.
+> **Tip:** For Vercel or Cloudflare Workers, use the [`deploy-vercel`](./.agents/skills/chaibuilder/references/deploy-vercel.md) or [`deploy-cloudflare`](./.agents/skills/chaibuilder/references/deploy-cloudflare.md) guide. See [Using AI prompts and skills](#using-ai-prompts-and-skills).
 
 ## Environment variables
 
-`/setup` generates these for you, but you can also set them by hand. See
-[`.env.example`](./.env.example) for the full list with comments.
+See [`.env.example`](./.env.example) for the full list with comments.
 
 | Variable | Required | What it is |
 | --- | --- | --- |
@@ -67,13 +25,9 @@ settings screen is **Site configuration → Environment variables → Import fro
 | `OPENROUTER_API_KEY` | Optional | Enables AI-assisted editing through [OpenRouter](https://openrouter.ai). Use this *or* `AI_GATEWAY_API_KEY`. |
 | `PAYLOAD_ADMIN_ROUTE` | Optional | Serves the admin panel from a custom path. |
 
-Visit `/setup` on a configured site at any time to see which of these are in
-place and which are still missing.
-
 ## Local development
 
-The quickest way to start a new project locally is the CLI, which does the same
-setup work as the wizard and writes a `.env` for you:
+The quickest way to start a new project locally is the CLI, which migrates the database, seeds your account and site, and writes a `.env` for you:
 
 ```bash
 npx chaibuilder-app create
@@ -82,13 +36,11 @@ npx chaibuilder-app create
 To run this repository directly:
 
 ```bash
-cp .env.example .env      # then fill in DATABASE_URL and PAYLOAD_SECRET
+cp .env.example .env      # fill in DATABASE_URL, PAYLOAD_SECRET, and CHAIBUILDER_APP_KEY
 pnpm install
+pnpm payload migrate
 pnpm dev
 ```
-
-Open `http://localhost:3000/setup` to create your account and site, then add the
-printed `CHAIBUILDER_APP_KEY` to your `.env` and restart.
 
 Requires Node.js ^22.22.2 || ^24.15.0 || >=26 (24 LTS recommended), pnpm 9+, and a PostgreSQL server. `docker compose up -d
 postgres` starts one that matches the default `DATABASE_URL` above.
@@ -144,7 +96,7 @@ See [AI agents (MCP)](#ai-agents-mcp) for MCP setup details.
 ### Running the tests
 
 Tests need a Postgres server too. They create and wipe their own databases
-(`chai_test`, plus `chai_test_e2e` and `chai_test_wizard`), so they never touch
+(`chai_test`, plus `chai_test_e2e` and `chai_test_seed`), so they never touch
 the one in `DATABASE_URL`:
 
 ```bash
@@ -174,7 +126,7 @@ your own. Two things are worth knowing:
 - **PostGIS.** Site Config stores a map location as a geographic point, which
   Postgres only understands once the PostGIS extension exists. Providers offer it
   as a toggle in their dashboard; on your own server, run `CREATE EXTENSION
-  postgis;` in the database once. `/setup` tells you if it is missing.
+  postgis;` in the database once.
 
 ## Media storage
 
@@ -190,13 +142,12 @@ uploads must go to object storage. Cloudflare R2 and Amazon S3 both work:
 
 ## Database migrations
 
-Database tables are created from the migrations in `src/migrations`. `/setup`
-applies them when it first prepares an empty database.
+Database tables are created from the migrations in `src/migrations`.
 
 They are deliberately **not** applied automatically on every production start:
 against a database whose tables came from `PAYLOAD_DB_PUSH`, Payload asks an
 interactive "data loss will occur" question that a build or a serverless boot
-cannot answer. After upgrading the starter, apply any new migrations yourself:
+cannot answer. Apply migrations explicitly with:
 
 ```bash
 pnpm payload migrate           # apply pending migrations
@@ -222,7 +173,7 @@ with plain-language commands.
 ### Connect with OAuth (recommended)
 
 OAuth 2.1 (RFC 9728 discovery, RFC 7591 Dynamic Client Registration, PKCE S256, and rotating
-refresh tokens) is ready out of the box as soon as `/setup` finishes:
+refresh tokens) is ready out of the box once your database is migrated and environment variables are set:
 
 1. Add `<your-site>/api/mcp` as a remote MCP server in your AI client (Claude.ai, Claude Desktop,
    Claude Code, Cursor, VS Code, etc.).
