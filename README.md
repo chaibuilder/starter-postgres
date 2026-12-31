@@ -7,6 +7,9 @@ A self-hosted visual website builder for Next.js and Payload CMS, backed by Post
 
 This starter is designed to be set up, customized, upgraded, and deployed through **AI prompts and agent skills** instead of manual setup steps.
 
+> ## 🤖 Built-in MCP support
+> Every site ships with a [Model Context Protocol](https://modelcontextprotocol.io) server at **`/api/mcp`** with OAuth 2.1 sign-in. Connect Claude, Cursor, VS Code, ChatGPT, or any MCP-capable client and edit pages, design systems, and content in plain language. Edits land as drafts, and every change is versioned and reversible. [Jump to MCP setup](#connecting-an-ai-client-to-apimcp).
+
 ## Quick start
 
 Open your AI coding agent (Claude Code, Cursor, Codex, Antigravity, or VS Code) and run:
