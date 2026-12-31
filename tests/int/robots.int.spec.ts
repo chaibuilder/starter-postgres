@@ -17,17 +17,10 @@ describe('robots.txt builder', () => {
     process.env.NEXT_PUBLIC_SERVER_URL = 'https://example.com'
   })
 
-  it('disallows admin, api, preview, and example routes', () => {
+  it('disallows admin, api, preview, and oauth routes', () => {
     expect(ROBOTS_DISALLOW_PATHS).toEqual(
-      expect.arrayContaining(['/admin/', '/api/', '/next/']),
+      expect.arrayContaining(['/admin/', '/api/', '/next/', '/oauth/']),
     )
-  })
-
-  // The setup wizard takes database credentials and reports on the site's
-  // configuration; it also sends `noindex`, but a crawler that never fetches it
-  // never sees that header.
-  it('keeps crawlers away from /setup', () => {
-    expect(ROBOTS_DISALLOW_PATHS).toContain('/setup')
   })
 
   it('allows public site root', () => {

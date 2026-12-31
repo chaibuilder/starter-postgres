@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { OAUTH_SCOPE_INFO, type OAuthScope } from '@/lib/mcp-oauth/scopes'
 import { completeOAuthDecision, signInForOAuth, signOutForOAuth } from './actions'
@@ -308,7 +309,7 @@ export function AuthorizeClient(props: Props) {
 function BrandMark() {
   return (
     <div className="oauth-brand">
-      <img src="/favicon.svg" alt="ChaiBuilder" width={28} height={28} />
+      <Image src="/favicon.svg" alt="ChaiBuilder" width={28} height={28} unoptimized />
       <span className="oauth-brand-name">ChaiBuilder MCP</span>
     </div>
   )

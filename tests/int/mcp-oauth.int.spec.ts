@@ -7,8 +7,8 @@ import {
   OAuthProtectedResourceMetadataSchema,
 } from '@modelcontextprotocol/sdk/shared/auth.js'
 import config from '@/payload.config'
-import { openDb } from '@/app/(setup)/lib/db'
-import { createAppRecord } from '@/app/(setup)/lib/create-app-record'
+import { openDb } from '@/lib/seed/db'
+import { createAppRecord } from '@/lib/seed/create-app-record'
 import { GET as getProtectedResourceMcp } from '@/app/(builder)/.well-known/oauth-protected-resource/api/mcp/route'
 import { GET as getProtectedResourceRoot } from '@/app/(builder)/.well-known/oauth-protected-resource/route'
 import { GET as getAuthServerMetadata } from '@/app/(builder)/.well-known/oauth-authorization-server/route'
@@ -97,17 +97,18 @@ describe('MCP OAuth 2.1 end-to-end', () => {
     payload = await getPayload({ config: payloadConfig })
 
     const email = `mcp-oauth-owner-${Date.now()}@example.com`
+    const generatedApiKey = `test-payload-key-${randomUUID()}`
     const createdUser = await payload.create({
       collection: 'users',
       data: {
         email,
         password: 'password123',
         enableAPIKey: true,
-        apiKey: `test-payload-key-${randomUUID()}`,
+        apiKey: generatedApiKey,
       },
     })
     userId = String(createdUser.id)
-    userApiKey = String(createdUser.apiKey)
+    userApiKey = generatedApiKey
 
     const dbClient = openDb({ url: TEST_DATABASE_URL })
     try {

@@ -1,23 +1,21 @@
 // @vitest-environment node
 import type { Migration } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { openDb } from '@/app/(setup)/lib/db'
-import { createAppRecord, findUserIdByEmail } from '@/app/(setup)/lib/create-app-record'
-import { DEFAULT_APP_THEME, DEFAULT_BLOCKS, getDefaultHomeSeo } from '@/app/(setup)/lib/defaults'
+import { openDb } from '@/lib/seed/db'
+import { createAppRecord, findUserIdByEmail } from '@/lib/seed/create-app-record'
+import { DEFAULT_APP_THEME, DEFAULT_BLOCKS, getDefaultHomeSeo } from '@/lib/seed/defaults'
 import { resetTestDatabase, testDatabaseUrl } from '../helpers/postgres'
 
 /**
- * Exercises the database work the `/setup` wizard performs, against a scratch
- * Postgres database. The wizard itself runs these through a server action; the
- * value here is proving the seeded rows match what the CLI produces, since the
- * two paths must create indistinguishable sites.
+ * Exercises fresh-database migration and app seeding against a scratch
+ * Postgres database, verifying that the seeded rows match what the CLI produces.
  *
  * It gets a database of its own rather than sharing the one the other suites
  * use, because it builds its schema from migrations instead of Drizzle push.
  */
-const DB_URL = testDatabaseUrl('wizard')
+const DB_URL = testDatabaseUrl('seed')
 
-describe('setup wizard seeding', () => {
+describe('app seeding and migrations', () => {
   let restorePush: (() => void) | undefined
 
   beforeAll(async () => {

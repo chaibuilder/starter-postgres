@@ -1,4 +1,5 @@
 import { cookies, headers } from 'next/headers'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -47,7 +48,7 @@ function ErrorCard({ title, message }: { title: string; message: string }) {
     <main className="oauth-shell">
       <div className="oauth-card">
         <div className="oauth-brand">
-          <img src="/favicon.svg" alt="ChaiBuilder" width={28} height={28} />
+          <Image src="/favicon.svg" alt="ChaiBuilder" width={28} height={28} unoptimized />
           <span className="oauth-brand-name">ChaiBuilder MCP</span>
         </div>
         <h1 className="oauth-title">{title}</h1>
@@ -63,8 +64,8 @@ export default async function OAuthAuthorizePage(props: {
   if (!isConfigured()) {
     return (
       <ErrorCard
-        title="Site not set up yet"
-        message="Finish creating your site at /setup before connecting an MCP client."
+        title="Site not configured yet"
+        message="Set DATABASE_URL, PAYLOAD_SECRET, and CHAIBUILDER_APP_KEY before connecting an MCP client."
       />
     )
   }

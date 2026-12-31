@@ -2,13 +2,24 @@ import { getChaiBuilder } from '@/chaibuilder.server'
 import chaiConfig from '@chaibuilder-config'
 import payloadConfig from '@payload-config'
 import type { MetadataRoute } from 'next'
-import { getPayload } from 'payload'
+import { getPayload, type CollectionSlug } from 'payload'
 import { getServerSideURL } from '@/utilities/getURL'
 import { isConfigured } from '@/lib/is-configured'
 import { appWhere, hasSlugField, resolveAppId } from 'chaipro/payload'
 
 const EXCLUDE_COLLECTIONS = ['users', 'media']
 const APP_FIELD = 'app'
+
+type SitemapPageRow = {
+  slug?: string | null
+  updatedAt?: string | Date | null
+  dynamic?: boolean | null
+}
+
+type SitemapDocRow = {
+  slug?: string | null
+  updatedAt?: string | Date | null
+}
 
 /** Build public URL for a collection item from a dynamic page base slug. */
 export function buildDynamicItemPath(
@@ -69,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // serverless instance, credentials that changed. Ship what we have; `revalidate`
     // picks the rest up within the hour once the database answers again.
     console.warn(
-      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated — visit /setup to check.',
+      '[sitemap] Could not list pages, so the sitemap is incomplete. This is usually a database that is unreachable or has not been migrated — verify DATABASE_URL and run `pnpm payload migrate`.',
       error,
     )
     return mergeSitemapEntries([staticEntries])
@@ -84,24 +95,28 @@ async function collectSitemap(
   const payloadCfg = await payloadConfig
   const cb = await getChaiBuilder()
 
-  const pages = await cb.getPages('live', {
+  const pages = (await cb.getPages('live', {
     fields: ['slug', 'updatedAt', 'dynamic', 'lang'],
-  })
+  })) as SitemapPageRow[]
 
   staticEntries.push(
     ...pages
-      .filter((page: any) => page.dynamic === false && page.slug?.trim())
-      .map((page: any) => ({
+      .filter(
+        (page): page is SitemapPageRow & { slug: string } =>
+          page.dynamic === false && Boolean(page.slug?.trim()),
+      )
+      .map((page) => ({
         url: toAbsoluteUrl(page.slug),
         lastModified: page.updatedAt ? new Date(page.updatedAt) : undefined,
       })),
   )
 
-  const pageTypeKeys = new Set((localConfig.pageTypes ?? []).map((pt: any) => pt.key))
+  const pageTypeKeys = new Set((localConfig.pageTypes ?? []).map((pt: { key: string }) => pt.key))
 
   const collectionEntries: MetadataRoute.Sitemap = []
   const payload = await getPayload({ config: payloadCfg })
   const appId = await resolveAppId()
+  type FindLocale = Parameters<typeof payload.find>[0]['locale']
 
   for (const collection of payloadCfg.collections) {
     if (!hasSlugField(collection.fields ?? [])) continue
@@ -110,7 +125,7 @@ async function collectSitemap(
 
     const localization = payloadCfg.localization
     const locales: string[] = localization
-      ? (localization.locales?.map((l: any) => (typeof l === 'string' ? l : l.code)) ?? ['en'])
+      ? (localization.locales?.map((l) => (typeof l === 'string' ? l : l.code)) ?? ['en'])
       : ['en']
     const defaultLocale: string = localization ? (localization.defaultLocale ?? 'en') : 'en'
 
@@ -120,7 +135,7 @@ async function collectSitemap(
 
       while (true) {
         const result = await payload.find({
-          collection: collection.slug as any,
+          collection: collection.slug as CollectionSlug,
           where: appWhere(
             appId,
             {
@@ -128,7 +143,7 @@ async function collectSitemap(
             },
             APP_FIELD,
           ),
-          locale: locale as any,
+          locale: locale as FindLocale,
           draft: false,
           limit,
           page,
@@ -143,7 +158,7 @@ async function collectSitemap(
 
         if (bases.length === 0) break
 
-        for (const doc of result.docs as any[]) {
+        for (const doc of result.docs as SitemapDocRow[]) {
           if (!doc.slug?.trim()) continue
 
           for (const base of bases) {

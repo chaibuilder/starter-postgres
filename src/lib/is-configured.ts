@@ -1,10 +1,9 @@
 /**
- * Whether this deployment has been through setup.
+ * Whether this deployment has its required runtime environment variables set.
  *
- * Deliberately a pure environment check with no database access, so it is safe
- * to call from middleware (`src/proxy.ts`) on every request. The three variables
- * below are exactly what the `/setup` wizard produces: a database to talk to, a
- * secret to sign sessions with, and the id of the seeded app.
+ * Deliberately a pure environment check with no database access: a database
+ * connection string, a secret to sign sessions with, and the id of the seeded
+ * app.
  */
 export function isConfigured(): boolean {
   return Boolean(

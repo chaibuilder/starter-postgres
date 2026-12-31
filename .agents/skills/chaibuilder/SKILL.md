@@ -7,11 +7,11 @@ description: ChaiBuilder workflow guidance for deploying to Vercel or Cloudflare
 
 ChaiBuilder is a self-hosted visual website builder for Next.js and Payload CMS powered by `chaipro`.
 
-Do not read all reference files upfront. Use this file for core patterns, entry points, and pitfalls. Read only the reference file in `references/` that matches the user task. A multi-step request can need more than one reference file.
+Do not read all reference files upfront. Use this file for core patterns, entry points, and pitfalls. Read only the reference file in `node_modules/@chaibuilder/skills/skills/chaibuilder/references/` that matches the user task. A multi-step request can need more than one reference file.
 
 ## Execution Contract
 
-Follow this contract for every workflow in `references/`:
+Follow this contract for every workflow in `node_modules/@chaibuilder/skills/skills/chaibuilder/references/`:
 
 1. **Live Step Progress (Mandatory):**
    - At the start of any reference workflow, register its ordered steps using the host agent's native step-progress tool when available (for example `update_steps` in Antigravity or `TodoWrite` in Claude Code).
@@ -33,18 +33,18 @@ Follow this contract for every workflow in `references/`:
 
 | Task | Solution | Guide |
 | --- | --- | --- |
-| Deploy to Vercel with PostgreSQL | Migrate and seed remotely, set env vars, deploy once | [deploy-vercel.md](references/deploy-vercel.md) |
-| Deploy to Cloudflare Workers | Add `vinext`, `cloudflare.config.ts`, lazy registration, `cf deploy` | [deploy-cloudflare.md](references/deploy-cloudflare.md) |
-| Configure R2, S3, or Supabase media | Set 5 S3 env vars + canonical UUID `CHAIBUILDER_APP_KEY` | [configure-storage-bucket.md](references/configure-storage-bucket.md) |
-| Connect an AI client to `/api/mcp` | Enable user API key + `Bearer` token + Streamable HTTP | [connect-mcp.md](references/connect-mcp.md) |
-| Create a custom block | 3 files (`constants.ts`, `config.ts`, `component.tsx`) + `next/dynamic` | [create-custom-block.md](references/create-custom-block.md) |
-| Enable multilingual locales | Payload `localization`, `multilingualPlugin`, `apps.languages` | [add-multilingual.md](references/add-multilingual.md) |
-| Toggle editor flags and plugins | `features` in `src/chaibuilder.config.ts` + paired client plugins | [toggle-builder-flags.md](references/toggle-builder-flags.md) |
-| Upgrade `chaipro` safely | Pin version, update `minimumReleaseAgeExclude`, check schema diff | [upgrade-chaipro.md](references/upgrade-chaipro.md) |
+| Deploy to Vercel with PostgreSQL | Migrate and seed remotely, set env vars, deploy once | [deploy-vercel.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md) |
+| Deploy to Cloudflare Workers | Add `vinext`, `cloudflare.config.ts`, lazy registration, `cf deploy` | [deploy-cloudflare.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-cloudflare.md) |
+| Configure R2, S3, or Supabase media | Set 5 S3 env vars + canonical UUID `CHAIBUILDER_APP_KEY` | [configure-storage-bucket.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/configure-storage-bucket.md) |
+| Connect an AI client to `/api/mcp` | Enable user API key + `Bearer` token + Streamable HTTP | [connect-mcp.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/connect-mcp.md) |
+| Create a custom block | 3 files (`constants.ts`, `config.ts`, `component.tsx`) + `next/dynamic` | [create-custom-block.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/create-custom-block.md) |
+| Enable multilingual locales | Payload `localization`, `multilingualPlugin`, `apps.languages` | [add-multilingual.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/add-multilingual.md) |
+| Toggle editor flags and plugins | `features` in `src/chaibuilder.config.ts` + paired client plugins | [toggle-builder-flags.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/toggle-builder-flags.md) |
+| Upgrade `chaipro` safely | Pin version, update `minimumReleaseAgeExclude`, check schema diff | [upgrade-chaipro.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/upgrade-chaipro.md) |
 | Render a ChaiBuilder page | `getChaiBuilder(props)` + `getPagePayload` + `ChaiPageCSS` + `RenderChaiBlocks` | See [Essential Patterns](#essential-patterns) |
-| Toggle a core builder flag | Set under `features: { ... }` in `src/chaibuilder.config.ts` | [toggle-builder-flags.md](references/toggle-builder-flags.md) |
-| Update site languages in PostgreSQL | `cb.safeQuery` on `schema.apps`, then publish theme for `apps_online` | [add-multilingual.md](references/add-multilingual.md) |
-| Register a custom block | `dynamic(() => import(...))` + `registerChaiBlock` in `blocks/index.ts` | [create-custom-block.md](references/create-custom-block.md) |
+| Toggle a core builder flag | Set under `features: { ... }` in `src/chaibuilder.config.ts` | [toggle-builder-flags.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/toggle-builder-flags.md) |
+| Update site languages in PostgreSQL | `cb.safeQuery` on `schema.apps`, then publish theme for `apps_online` | [add-multilingual.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/add-multilingual.md) |
+| Register a custom block | `dynamic(() => import(...))` + `registerChaiBlock` in `blocks/index.ts` | [create-custom-block.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/create-custom-block.md) |
 | Add a custom sidebar panel or slot | `registerChaiSidebarPanel` + `CHAI_SIDEBAR_PANEL_ORDER` / `registerChaiSlot` | See [Custom Panels, Slots, and Plugins](#custom-panels-slots-and-plugins) |
 | Add custom block setting widget or field | `registerChaiBlockSettingWidget` / `registerChaiBlockSettingField` | See [Custom Panels, Slots, and Plugins](#custom-panels-slots-and-plugins) |
 | Add Payload collections or hooks | Read Payload CMS guidance and reference docs | [payload/SKILL.md](../payload/SKILL.md) |
@@ -467,12 +467,12 @@ Projects place these folders either at the repository root or under `src/`:
 
 ## Reference Documentation
 
-- **[deploy-vercel.md](references/deploy-vercel.md)** — Deploy a ChaiBuilder project to Vercel with PostgreSQL migrations and seeding.
-- **[deploy-cloudflare.md](references/deploy-cloudflare.md)** — Adapt and deploy a ChaiBuilder project to Cloudflare Workers with `vinext` and `cf`.
-- **[configure-storage-bucket.md](references/configure-storage-bucket.md)** — Configure Cloudflare R2, Amazon S3, Supabase Storage, or custom S3-compatible media uploads.
-- **[connect-mcp.md](references/connect-mcp.md)** — Connect Claude Code, Cursor, Claude Desktop, VS Code, Codex, or Antigravity to `/api/mcp`.
-- **[create-custom-block.md](references/create-custom-block.md)** — Create and register a custom React Server Component ChaiBuilder block.
-- **[add-multilingual.md](references/add-multilingual.md)** — Enable multilingual locales across Payload, `multilingualPlugin`, `apps`, and frontend routes.
-- **[toggle-builder-flags.md](references/toggle-builder-flags.md)** — Toggle ChaiBuilder core `features` flags, feature plugins, and experimental browser flags.
-- **[upgrade-chaipro.md](references/upgrade-chaipro.md)** — Upgrade `chaipro`, check peer and PostgreSQL schema diffs, and verify build and tests.
+- **[deploy-vercel.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-vercel.md)** — Deploy a ChaiBuilder project to Vercel with PostgreSQL migrations and seeding.
+- **[deploy-cloudflare.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/deploy-cloudflare.md)** — Adapt and deploy a ChaiBuilder project to Cloudflare Workers with `vinext` and `cf`.
+- **[configure-storage-bucket.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/configure-storage-bucket.md)** — Configure Cloudflare R2, Amazon S3, Supabase Storage, or custom S3-compatible media uploads.
+- **[connect-mcp.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/connect-mcp.md)** — Connect Claude Code, Cursor, Claude Desktop, VS Code, Codex, or Antigravity to `/api/mcp`.
+- **[create-custom-block.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/create-custom-block.md)** — Create and register a custom React Server Component ChaiBuilder block.
+- **[add-multilingual.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/add-multilingual.md)** — Enable multilingual locales across Payload, `multilingualPlugin`, `apps`, and frontend routes.
+- **[toggle-builder-flags.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/toggle-builder-flags.md)** — Toggle ChaiBuilder core `features` flags, feature plugins, and experimental browser flags.
+- **[upgrade-chaipro.md](../../../node_modules/@chaibuilder/skills/skills/chaibuilder/references/upgrade-chaipro.md)** — Upgrade `chaipro`, check peer and PostgreSQL schema diffs, and verify build and tests.
 - **[payload/SKILL.md](../payload/SKILL.md)** — Payload CMS collections, fields, hooks, access control, queries, and plugins.

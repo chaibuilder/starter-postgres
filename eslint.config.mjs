@@ -32,6 +32,11 @@ const eslintConfig = [
     rules: { 'no-var': 'off' },
   },
   {
+    // Payload's `migrate:create` template always emits `{ db, payload, req }` in up/down signatures.
+    files: ['src/migrations/**/*.ts'],
+    rules: { '@typescript-eslint/no-unused-vars': 'off' },
+  },
+  {
     ignores: ['.next/', 'src/payload-types.ts'],
   },
 ]
